@@ -1,0 +1,54 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{D4373161-AA3B-4DBB-8012-4D35561D9F7D}|South African Multilingual Machine Translation.pyproj|C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\South_African_Multilingual_Machine_Translation\\views.py||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{D4373161-AA3B-4DBB-8012-4D35561D9F7D}|South African Multilingual Machine Translation.pyproj|solutionrelative:South_African_Multilingual_Machine_Translation\\views.py||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D4373161-AA3B-4DBB-8012-4D35561D9F7D}|South African Multilingual Machine Translation.pyproj|C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\requirements.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{D4373161-AA3B-4DBB-8012-4D35561D9F7D}|South African Multilingual Machine Translation.pyproj|solutionrelative:requirements.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "requirements.txt",
+              "DocumentMoniker": "C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\requirements.txt",
+              "RelativeDocumentMoniker": "requirements.txt",
+              "ToolTip": "C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\requirements.txt",
+              "RelativeToolTip": "requirements.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2025-10-12T12:47:42.489Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "views.py",
+              "DocumentMoniker": "C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\South_African_Multilingual_Machine_Translation\\views.py",
+              "RelativeDocumentMoniker": "South_African_Multilingual_Machine_Translation\\views.py",
+              "ToolTip": "C:\\Users\\LawrenceMo\\Pictures\\South African project\\South African Multilingual Machine Translation\\South_African_Multilingual_Machine_Translation\\views.py",
+              "RelativeToolTip": "South_African_Multilingual_Machine_Translation\\views.py",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
+              "WhenOpened": "2025-10-12T12:46:10.349Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

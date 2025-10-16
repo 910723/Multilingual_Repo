@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SA Language Translation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, textarea, input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, textarea:focus, input[type="text"]:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+        }
+
+        .output-text {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+            margin-top: 10px;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #bee5eb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .glossary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .glossary-table th, .glossary-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .glossary-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .download-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 South African Language Translation</h1>
+            <p>Professional Document Translation with Quality Metrics</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('text-translation')">Text Translation</button>
+            <button class="tab-btn" onclick="switchTab('document-translation')">Document Translation</button>
+            <button class="tab-btn" onclick="switchTab('back-translation')">Back Translation</button>
+            <button class="tab-btn" onclick="switchTab('evaluation')">Evaluation Metrics</button>
+            <button class="tab-btn" onclick="switchTab('glossary')">Terminology Glossary</button>
+        </div>
+
+        <!-- Text Translation Tab -->
+        <div id="text-translation" class="tab-content active">
+            <h2>Text Translation</h2>
+            <div class="alert" id="text-alert"></div>
+            
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="source-lang">Source Language</label>
+                    <select id="source-lang" onchange="updateTargetLanguages()">
+                        <option value="">Select Source Language</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="target-lang">Target Language</label>
+                    <select id="target-lang">
+                        <option value="">Select Target Language</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="text-input">Text to Translate</label>
+                <textarea id="text-input" placeholder="Enter text to translate..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="translateText()">Translate</button>
+                <button onclick="clearTextFields()">Clear</button>
+            </div>
+
+            <div class="loading" id="text-loading">
+                <div class="spinner"></div>
+                <p>Translating...</p>
+            </div>
+
+            <div class="output-section" id="text-output">
+                <h3>Translation Result</h3>
+                <label>Translated Text:</label>
+                <div class="output-text" id="text-result"></div>
+                <div class="metrics-grid" id="text-stats"></div>
+            </div>
+        </div>
+
+        <!-- Document Translation Tab -->
+        <div id="document-translation" class="tab-content">
+            <h2>Document Translation</h2>
+            <div class="alert" id="doc-alert"></div>
+            
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="doc-source-lang">Source Language</label>
+                    <select id="doc-source-lang" onchange="updateDocTargetLanguages()">
+                        <option value="">Select Source Language</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="doc-target-lang">Target Language</label>
+                    <select id="doc-target-lang">
+                        <option value="">Select Target Language</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="file-input">Upload Document (PDF, DOCX, TXT)</label>
+                <input type="file" id="file-input" accept=".pdf,.docx,.txt,.doc">
+            </div>
+
+            <div class="button-group">
+                <button onclick="translateDocument()">Translate Document</button>
+                <button onclick="clearDocumentFields()">Clear</button>
+            </div>
+
+            <div class="loading" id="doc-loading">
+                <div class="spinner"></div>
+                <p>Processing document...</p>
+            </div>
+
+            <div class="output-section" id="doc-output">
+                <h3>Translation Complete</h3>
+                <div id="doc-result"></div>
+            </div>
+        </div>
+
+        <!-- Back Translation Tab -->
+        <div id="back-translation" class="tab-content">
+            <h2>Back Translation Analysis</h2>
+            <div class="alert" id="back-alert"></div>
+            
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="back-source-lang">Source Language</label>
+                    <select id="back-source-lang">
+                        <option value="">Select Source Language</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="back-target-lang">Target Language</label>
+                    <select id="back-target-lang">
+                        <option value="">Select Target Language</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="back-text">Original Text</label>
+                <textarea id="back-text" placeholder="Enter text for back-translation analysis..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="performBackTranslation()">Analyze</button>
+                <button onclick="clearBackTranslationFields()">Clear</button>
+            </div>
+
+            <div class="loading" id="back-loading">
+                <div class="spinner"></div>
+                <p>Analyzing...</p>
+            </div>
+
+            <div class="output-section" id="back-output">
+                <h3>Back Translation Results</h3>
+                <div>
+                    <label><strong>Original:</strong></label>
+                    <div class="output-text" id="back-original"></div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label><strong>Forward Translation:</strong></label>
+                    <div class="output-text" id="back-forward"></div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label><strong>Back Translation:</strong></label>
+                    <div class="output-text" id="back-backward"></div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label><strong>Similarity Score:</strong></label>
+                    <div class="output-text" id="back-similarity"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluation Metrics Tab -->
+        <div id="evaluation" class="tab-content">
+            <h2>Translation Quality Evaluation</h2>
+            <div class="alert" id="eval-alert"></div>
+            
+            <div class="form-group">
+                <label for="eval-hypotheses">Translated Sentences (one per line)</label>
+                <textarea id="eval-hypotheses" placeholder="Paste translated sentences here..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="eval-references">Reference Translations (one per line)</label>
+                <textarea id="eval-references" placeholder="Paste reference translations here..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="evaluateTranslations()">Calculate Metrics</button>
+                <button onclick="clearEvaluationFields()">Clear</button>
+            </div>
+
+            <div class="loading" id="eval-loading">
+                <div class="spinner"></div>
+                <p>Calculating metrics...</p>
+            </div>
+
+            <div class="output-section" id="eval-output">
+                <h3>Evaluation Results</h3>
+                <div id="eval-metrics"></div>
+            </div>
+        </div>
+
+        <!-- Glossary Tab -->
+        <div id="glossary" class="tab-content">
+            <h2>Terminology Glossary</h2>
+            <div class="alert" id="glossary-alert"></div>
+            
+            <div class="form-group">
+                <label for="glossary-source">Source Term</label>
+                <input type="text" id="glossary-source" placeholder="Enter source language term">
+            </div>
+
+            <div class="form-group">
+                <label for="glossary-target">Target Term</label>
+                <input type="text" id="glossary-target" placeholder="Enter target language term">
+            </div>
+
+            <div class="form-group">
+                <label for="glossary-context">Context (optional)</label>
+                <textarea id="glossary-context" placeholder="Add context for this term..." style="min-height: 100px;"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="addGlossaryTerm()">Add to Glossary</button>
+                <button onclick="loadGlossary()">Refresh</button>
+            </div>
+
+            <h3 style="margin-top: 30px;">Current Glossary</h3>
+            <div id="glossary-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let availableLanguages = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLanguages();
+        });
+
+        function loadLanguages() {
+            fetch(`${API_BASE}/languages`)
+                .then(r => r.json())
+                .then(data => {
+                    availableLanguages = data.south_african_languages;
+                    populateLanguageSelects();
+                })
+                .catch(e => showAlert('Error loading languages', 'error', 'text-alert'));
+        }
+
+        function populateLanguageSelects() {
+            const selects = [
+                'source-lang', 'target-lang', 'doc-source-lang', 'doc-target-lang',
+                'back-source-lang', 'back-target-lang'
+            ];
+            
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                Object.entries(availableLanguages).forEach(([code, name]) => {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showAlert(message, type, elementId) {
+            const alert = document.getElementById(elementId);
+            alert.textContent = message;
+            alert.className = `alert show alert-${type}`;
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        // Text Translation
+        function updateTargetLanguages() {
+            const source = document.getElementById('source-lang').value;
+            const target = document.getElementById('target-lang');
+            target.innerHTML = '<option value="">Select Target Language</option>';
+            
+            Object.entries(availableLanguages).forEach(([code, name]) => {
+                if (code !== source) {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = name;
+                    target.appendChild(option);
+                }
+            });
+        }
+
+        function updateDocTargetLanguages() {
+            const source = document.getElementById('doc-source-lang').value;
+            const target = document.getElementById('doc-target-lang');
+            target.innerHTML = '<option value="">Select Target Language</option>';
+            
+            Object.entries(availableLanguages).forEach(([code, name]) => {
+                if (code !== source) {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = name;
+                    target.appendChild(option);
+                }
+            });
+        }
+
+        function translateText() {
+            const source = document.getElementById('source-lang').value;
+            const target = document.getElementById('target-lang').value;
+            const text = document.getElementById('text-input').value.trim();
+
+            if (!source || !target) {
+                showAlert('Please select both source and target languages', 'error', 'text-alert');
+                return;
+            }
+
+            if (!text) {
+                showAlert('Please enter text to translate', 'error', 'text-alert');
+                return;
+            }
+
+            document.getElementById('text-loading').style.display = 'block';
+            document.getElementById('text-output').classList.remove('show');
+
+            fetch(`${API_BASE}/translate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source_lang: source, target_lang: target, text: text })
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('text-loading').style.display = 'none';
+                
+                if (data.success) {
+                    document.getElementById('text-result').textContent = data.translated_text;
+                    
+                    const stats = `
+                        <div class="metric-card">
+                            <div class="metric-label">Original Words</div>
+                            <div class="metric-value">${data.word_count_original}</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Translated Words</div>
+                            <div class="metric-value">${data.word_count_translated}</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Sentences</div>
+                            <div class="metric-value">${data.sentence_count}</div>
+                        </div>
+                    `;
+                    document.getElementById('text-stats').innerHTML = stats;
+                    document.getElementById('text-output').classList.add('show');
+                    showAlert('Translation completed successfully', 'success', 'text-alert');
+                } else {
+                    showAlert('Translation failed: ' + (data.error || 'Unknown error'), 'error', 'text-alert');
+                }
+            })
+            .catch(e => {
+                document.getElementById('text-loading').style.display = 'none';
+                showAlert('Error: ' + e.message, 'error', 'text-alert');
+            });
+        }
+
+        function clearTextFields() {
+            document.getElementById('source-lang').value = '';
+            document.getElementById('target-lang').value = '';
+            document.getElementById('text-input').value = '';
+            document.getElementById('text-output').classList.remove('show');
+        }
+
+        // Document Translation
+        function translateDocument() {
+            const source = document.getElementById('doc-source-lang').value;
+            const target = document.getElementById('doc-target-lang').value;
+            const file = document.getElementById('file-input').files[0];
+
+            if (!source || !target) {
+                showAlert('Please select both languages', 'error', 'doc-alert');
+                return;
+            }
+
+            if (!file) {
+                showAlert('Please select a file', 'error', 'doc-alert');
+                return;
+            }
+
+            document.getElementById('doc-loading').style.display = 'block';
+            document.getElementById('doc-output').classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('source_lang', source);
+            formData.append('target_lang', target);
+
+            fetch(`${API_BASE}/translate-document`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('doc-loading').style.display = 'none';
+                
+                if (data.success) {
+                    const result = `
+                        <div style="margin-bottom: 15px;">
+                            <p><strong>Original File:</strong> ${data.original_file}</p>
+                            <p><strong>Translated File:</strong> <a href="${data.download_url}" class="download-link" download>${data.translated_file}</a></p>
+                        </div>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-label">Original Words</div>
+                                <div class="metric-value">${data.translation_stats.original_word_count}</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Translated Words</div>
+                                <div class="metric-value">${data.translation_stats.translated_word_count}</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Sentences</div>
+                                <div class="metric-value">${data.translation_stats.sentence_count}</div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('doc-result').innerHTML = result;
+                    document.getElementById('doc-output').classList.add('show');
+                    showAlert('Document translated successfully. Ready to download!', 'success', 'doc-alert');
+                } else {
+                    showAlert('Translation failed: ' + (data.error || 'Unknown error'), 'error', 'doc-alert');
+                }
+            })
+            .catch(e => {
+                document.getElementById('doc-loading').style.display = 'none';
+                showAlert('Error: ' + e.message, 'error', 'doc-alert');
+            });
+        }
+
+        function clearDocumentFields() {
+            document.getElementById('doc-source-lang').value = '';
+            document.getElementById('doc-target-lang').value = '';
+            document.getElementById('file-input').value = '';
+            document.getElementById('doc-output').classList.remove('show');
+        }
+
+        // Back Translation
+        function performBackTranslation() {
+            const source = document.getElementById('back-source-lang').value;
+            const target = document.getElementById('back-target-lang').value;
+            const text = document.getElementById('back-text').value.trim();
+
+            if (!source || !target) {
+                showAlert('Please select both languages', 'error', 'back-alert');
+                return;
+            }
+
+            if (!text) {
+                showAlert('Please enter text', 'error', 'back-alert');
+                return;
+            }
+
+            document.getElementById('back-loading').style.display = 'block';
+            document.getElementById('back-output').classList.remove('show');
+
+            fetch(`${API_BASE}/back-translate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source_lang: source, target_lang: target, text: text })
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('back-loading').style.display = 'none';
+                
+                if (data.success) {
+                    document.getElementById('back-original').textContent = data.original;
+                    document.getElementById('back-forward').textContent = data.forward_translation;
+                    document.getElementById('back-backward').textContent = data.back_translation;
+                    document.getElementById('back-similarity').textContent = 
+                        `Similarity Score: ${(data.similarity_score * 100).toFixed(2)}%`;
+                    document.getElementById('back-output').classList.add('show');
+                    showAlert('Back-translation analysis complete', 'success', 'back-alert');
+                } else {
+                    showAlert('Error: ' + (data.error || 'Unknown error'), 'error', 'back-alert');
+                }
+            })
+            .catch(e => {
+                document.getElementById('back-loading').style.display = 'none';
+                showAlert('Error: ' + e.message, 'error', 'back-alert');
+            });
+        }
+
+        function clearBackTranslationFields() {
+            document.getElementById('back-source-lang').value = '';
+            document.getElementById('back-target-lang').value = '';
+            document.getElementById('back-text').value = '';
+            document.getElementById('back-output').classList.remove('show');
+        }
+
+        // Evaluation Metrics
+        function evaluateTranslations() {
+            const hypotheses = document.getElementById('eval-hypotheses').value.trim().split('\n').filter(l => l.trim());
+            const references = document.getElementById('eval-references').value.trim().split('\n').filter(l => l.trim());
+
+            if (!hypotheses.length || !references.length) {
+                showAlert('Please enter both hypotheses and references', 'error', 'eval-alert');
+                return;
+            }
+
+            if (hypotheses.length !== references.length) {
+                showAlert('Number of hypotheses and references must match', 'error', 'eval-alert');
+                return;
+            }
+
+            document.getElementById('eval-loading').style.display = 'block';
+            document.getElementById('eval-output').classList.remove('show');
+
+            fetch(`${API_BASE}/evaluate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ hypotheses: hypotheses, references: [references] })
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('eval-loading').style.display = 'none';
+                
+                if (data.success) {
+                    let metricsHtml = '<pre style="background: #f8f9fa; padding: 15px; border-radius: 4px; overflow-x: auto;">';
+                    metricsHtml += data.report.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    metricsHtml += '</pre>';
+                    document.getElementById('eval-metrics').innerHTML = metricsHtml;
+                    document.getElementById('eval-output').classList.add('show');
+                    showAlert('Metrics calculated successfully', 'success', 'eval-alert');
+                } else {
+                    showAlert('Error: ' + (data.error || 'Unknown error'), 'error', 'eval-alert');
+                }
+            })
+            .catch(e => {
+                document.getElementById('eval-loading').style.display = 'none';
+                showAlert('Error: ' + e.message, 'error', 'eval-alert');
+            });
+        }
+
+        function clearEvaluationFields() {
+            document.getElementById('eval-hypotheses').value = '';
+            document.getElementById('eval-references').value = '';
+            document.getElementById('eval-output').classList.remove('show');
+        }
+
+        // Glossary Management
+        function addGlossaryTerm() {
+            const source = document.getElementById('glossary-source').value.trim();
+            const target = document.getElementById('glossary-target').value.trim();
+            const context = document.getElementById('glossary-context').value.trim();
+
+            if (!source || !target) {
+                showAlert('Please enter both source and target terms', 'error', 'glossary-alert');
+                return;
+            }
+
+            fetch(`${API_BASE}/glossary`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source_term: source, target_term: target, context: context })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Term added successfully', 'success', 'glossary-alert');
+                    document.getElementById('glossary-source').value = '';
+                    document.getElementById('glossary-target').value = '';
+                    document.getElementById('glossary-context').value = '';
+                    loadGlossary();
+                } else {
+                    showAlert('Error: ' + (data.error || 'Unknown error'), 'error', 'glossary-alert');
+                }
+            })
+            .catch(e => showAlert('Error: ' + e.message, 'error', 'glossary-alert'));
+        }
+
+        function loadGlossary() {
+            fetch(`${API_BASE}/glossary`)
+                .then(r => r.json())
+                .then(data => {
+                    const glossary = data.glossary;
+                    let html = '';
+
+                    if (Object.keys(glossary).length === 0) {
+                        html = '<p style="color: #999;">No terms in glossary yet.</p>';
+                    } else {
+                        html = '<table class="glossary-table"><thead><tr><th>Source</th><th>Target</th><th>Context</th></tr></thead><tbody>';
+                        
+                        Object.entries(glossary).forEach(([source, data]) => {
+                            html += `<tr>
+                                <td>${source}</td>
+                                <td>${data.target}</td>
+                                <td>${data.context || '-'}</td>
+                            </tr>`;
+                        });
+                        
+                        html += '</tbody></table>';
+                    }
+
+                    document.getElementById('glossary-list').innerHTML = html;
+                })
+                .catch(e => showAlert('Error loading glossary: ' + e.message, 'error', 'glossary-alert'));
+        }
+
+        // Load glossary on page load
+        setTimeout(() => loadGlossary(), 500);
+    </script>
+</body>
+</html>
